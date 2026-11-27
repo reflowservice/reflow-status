@@ -995,6 +995,157 @@ body{ background:#e7ecf3 !important; }
 .site-header .page-title{ font-family:'Michroma',sans-serif !important; font-weight:400 !important; letter-spacing:.16em !important; font-size:1.05rem !important; }
 .site-header .page-sub{ font-family:'Inter',sans-serif !important; font-weight:300 !important; color:rgba(230,240,255,.78) !important; margin-top:6px !important; }
 @media (max-width:720px){ .site-header .page-title{ font-size:.95rem !important; letter-spacing:.14em !important; } }
+/* ===== REFLOW SKIN EDITORIALE (27/11/2026, opzione F scelta da Luca tra 7) =====
+   Base "Atelier": testata con profondità e grana, numeri grandi e sottili, titoli in Michroma, ombre stratificate,
+   schede KPI sovrapposte alla testata, striscia di stato interna alle schede impianto. */
+:root{
+  --lx-navy:#0b1d3f; --lx-navy-2:#122b5a; --lx-ink:#0d1830; --lx-cyan:#38b6ff;
+  --lx-hair:rgba(11,29,63,.07); --lx-hair-2:rgba(11,29,63,.12);
+  --lx-shadow:0 1px 1px rgba(11,29,63,.03), 0 2px 6px rgba(11,29,63,.04), 0 18px 40px -22px rgba(11,29,63,.22);
+  --lx-shadow-hover:0 1px 1px rgba(11,29,63,.04), 0 4px 10px rgba(11,29,63,.06), 0 26px 50px -24px rgba(11,29,63,.30);
+  --lx-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lx-navy-grad:radial-gradient(120% 140% at 100% 0%, rgba(56,182,255,.16) 0%, rgba(56,182,255,0) 45%), linear-gradient(160deg,#10275a 0%,#0b1d3f 55%,#081631 100%);
+  --radius:18px;
+}
+body{ background:#eef1f6 !important; color:var(--lx-ink); -webkit-font-smoothing:antialiased; }
+body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background:radial-gradient(70% 40% at 50% 0%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%), linear-gradient(180deg,#f4f6fa 0%,#eaeef4 100%); }
+
+/* --- Testata: profondità, grana, linea luminosa --- */
+.site-header{ background:var(--lx-grain), var(--lx-navy-grad) !important; padding:34px clamp(20px,5vw,64px) 92px !important; border-bottom:0 !important; position:relative; overflow:hidden; }
+.site-header::after{ content:"" !important; display:block !important; position:absolute; left:0; right:0; bottom:0; height:1px;
+  background:linear-gradient(90deg, rgba(56,182,255,0) 0%, rgba(56,182,255,.55) 30%, rgba(255,255,255,.35) 50%, rgba(56,182,255,.55) 70%, rgba(56,182,255,0) 100%); }
+.site-header .page-title{ font-size:1.25rem !important; letter-spacing:.24em !important; }
+.site-header .page-sub{ font-size:.82rem !important; letter-spacing:.01em; color:rgba(220,234,255,.7) !important; }
+.brand{ gap:22px !important; }
+.brand-divider{ height:40px !important; background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0)) !important; }
+.gen-date{ color:rgba(205,222,248,.72) !important; font-size:.76rem !important; letter-spacing:.01em; }
+.hdr-actions{ gap:6px !important; margin-top:14px !important; }
+.hdr-btn{ font-weight:500 !important; letter-spacing:.02em; padding:8px 16px !important; border-radius:999px !important;
+  background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.16) !important; backdrop-filter:blur(6px); transition:background .2s, border-color .2s; }
+.hdr-btn:hover{ background:rgba(255,255,255,.12) !important; border-color:rgba(56,182,255,.6) !important; }
+.hdr-btn:first-child{ background:#fff !important; color:var(--lx-navy) !important; border-color:#fff !important; }
+.hdr-btn:first-child:hover{ background:#e8f3ff !important; }
+
+/* --- Contenitore: le schede KPI salgono sulla testata --- */
+.summary{ padding-top:0 !important; }
+.kpi-row{ margin-top:-62px !important; gap:16px !important; margin-bottom:22px !important; position:relative; z-index:2; }
+.kpi-card, .kpi-card.gold, .kpi-card.green, .kpi-card.grey, .kpi-card.blue{
+  border:0 !important; border-radius:var(--radius) !important; padding:22px 24px 20px !important; box-shadow:var(--lx-shadow) !important;
+  background:linear-gradient(180deg,#fff 0%,#fbfcfe 100%) !important; position:relative; overflow:hidden; }
+.kpi-card::before{ content:"" !important; display:block !important; position:absolute; left:24px; right:24px; top:0; height:2px; border-radius:0 0 2px 2px; background:var(--accent); opacity:.9; }
+.kpi-card.green::before{ background:var(--ok); } .kpi-card.grey::before{ background:var(--amber); }
+.kpi-num, .kpi-card .kpi-num{ font-family:'Inter',sans-serif !important; font-weight:200 !important; font-size:3rem !important; letter-spacing:-.045em !important; line-height:1 !important; color:var(--lx-navy) !important; margin-bottom:10px; }
+.kpi-label, .kpi-card .kpi-label{ font-size:.66rem !important; font-weight:600 !important; letter-spacing:.14em !important; text-transform:uppercase !important; color:#6b7895 !important; }
+.kpi-label::before{ display:none !important; }
+
+/* --- Pannelli --- */
+.bars-panel{ border:0 !important; border-radius:var(--radius) !important; box-shadow:var(--lx-shadow) !important; padding:28px 30px !important; margin-bottom:22px !important; background:#fff !important; }
+.bars-panel h2, .map-subheading{ font-family:'Michroma',sans-serif !important; font-weight:400 !important; font-size:.66rem !important; letter-spacing:.22em !important; color:var(--lx-navy) !important; display:flex !important; align-items:center; gap:12px !important; margin-bottom:22px !important; }
+.bars-panel h2::after, .map-subheading::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--lx-hair-2),rgba(11,29,63,0)); }
+.map-subheading{ border-top:1px solid var(--lx-hair) !important; padding-top:26px !important; margin-top:28px !important; }
+.map-svg-wrap{ border-radius:14px !important; box-shadow:inset 0 0 0 1px var(--lx-hair) !important; }
+.map-chip{ border:1px solid var(--lx-hair-2) !important; border-radius:12px !important; padding:11px 14px !important; }
+.map-chip .cnt{ font-weight:300 !important; font-size:1.05rem; letter-spacing:-.02em; color:var(--lx-navy); }
+.map-rank-bar{ height:4px !important; }
+.map-rank-bar i{ background:linear-gradient(90deg,#1561c9,#38b6ff) !important; opacity:1 !important; }
+.map-zoom-btn{ border-radius:10px !important; border:1px solid var(--lx-hair-2) !important; box-shadow:0 2px 8px -2px rgba(11,29,63,.12); }
+
+/* pannelli blu notte */
+.bars-panel-navy, .filters{ background:var(--lx-grain), var(--lx-navy-grad) !important; box-shadow:0 1px 2px rgba(11,29,63,.2), 0 24px 48px -24px rgba(11,29,63,.55) !important;
+  outline:1px solid rgba(255,255,255,.05); outline-offset:-1px; }
+.bars-panel-navy h2{ color:#fff !important; }
+.bars-panel-navy h2::after{ background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,0)) !important; }
+.bars-panel-navy .due-block{ border-radius:14px !important; padding:20px 22px !important; box-shadow:0 10px 30px -14px rgba(0,0,0,.45) !important; }
+.due-block .due-num{ font-family:"Inter",sans-serif !important; font-weight:200 !important; font-size:2.6rem !important; letter-spacing:-.04em !important; line-height:1 !important; }
+.due-block .due-label{ font-weight:600 !important; margin-top:8px; }
+.donut-num{ font-weight:300 !important; letter-spacing:-.03em; }
+.bars-panel-navy .donut-name{ font-weight:500 !important; letter-spacing:.01em; }
+
+/* copertura */
+.cov-track{ height:26px !important; border-radius:999px !important; box-shadow:inset 0 1px 2px rgba(11,29,63,.08); }
+.cov-track .bar-seg{ font-weight:600 !important; letter-spacing:.02em; }
+.cov-track .bar-seg + .bar-seg{ box-shadow:inset 1px 0 0 rgba(255,255,255,.7); }
+.bar-row.cov{ padding:11px 0 !important; border-bottom:1px solid var(--lx-hair) !important; }
+.bar-row.cov .bar-label{ font-weight:500 !important; color:var(--lx-ink) !important; }
+.cov-pct b{ font-weight:300 !important; font-size:1.15rem !important; letter-spacing:-.02em; }
+
+/* --- Filtri --- */
+.filters{ border-radius:var(--radius) !important; padding:18px !important; gap:10px !important; }
+.filters input[type=search], .filters select{ border-radius:12px !important; background-color:rgba(255,255,255,.06) !important; border-color:rgba(255,255,255,.12) !important; }
+.filters .reset-btn{ border-radius:12px !important; }
+.result-count{ font-family:'Michroma',sans-serif !important; font-size:.62rem !important; letter-spacing:.22em !important; color:#6b7895 !important; margin:22px 4px 12px !important; }
+
+/* --- Schede impianto --- */
+.client-card{ border-radius:16px !important; border-left-width:3px !important; box-shadow:var(--lx-shadow) !important; margin-bottom:12px !important; transition:box-shadow .25s ease, transform .25s ease !important; }
+.client-card:hover{ box-shadow:var(--lx-shadow-hover) !important; transform:translateY(-1px) !important; }
+.client-header{ padding:18px 24px !important; }
+.client-header:hover{ background:transparent !important; }
+.client-name{ font-weight:600 !important; font-size:1rem !important; letter-spacing:-.01em !important; color:var(--lx-ink) !important; }
+.client-header .badge:not(.status-pending):not(.status-due):not(.status-complete){ border-radius:999px !important; padding:4px 11px !important; font-size:.7rem !important; letter-spacing:.03em !important;
+  background:linear-gradient(180deg,#14305f,#0b1d3f) !important; }
+.badge.status-due, .badge.status-pending, .badge.status-complete{ border-radius:999px !important; padding:4px 11px !important; }
+.pill{ border-radius:7px !important; padding:3px 7px !important; font-size:.66rem !important; letter-spacing:.06em; }
+.client-body{ padding:8px 24px 24px !important; }
+.ana-grid{ border:0 !important; border-radius:14px !important; background:linear-gradient(180deg,#f6f8fb,#f1f4f8) !important; padding:18px 20px !important; }
+.ana-k{ letter-spacing:.14em !important; font-size:10px !important; }
+.ana-v{ font-weight:500; }
+table.svc-table th{ letter-spacing:.14em !important; font-size:.62rem !important; }
+
+/* --- Barra scorrevole --- */
+.topbar{ background:color-mix(in srgb,#0b1d3f 82%,transparent) !important; backdrop-filter:blur(18px) saturate(160%) !important; border-bottom:1px solid rgba(56,182,255,.25) !important; }
+.topbar .tb-title{ font-family:'Michroma',sans-serif; font-weight:400 !important; letter-spacing:.2em !important; font-size:.8rem; }
+
+@media (max-width:720px){
+  .site-header{ padding:24px 18px 80px !important; }
+  .kpi-row{ margin-top:-56px !important; gap:10px !important; }
+  .kpi-num, .kpi-card .kpi-num{ font-size:2.2rem !important; }
+  .kpi-card{ padding:16px 16px 14px !important; }
+  .kpi-card::before{ left:16px; right:16px; }
+  .bars-panel{ padding:20px 18px !important; }
+  .client-header{ padding:14px 16px !important; }
+}
+/* bordo di stato come barra interna arrotondata (il bordo sinistro con angoli tondi si curvava) */
+.client-card{ border-left:0 !important; position:relative; }
+.client-card::before{ content:""; position:absolute; left:0; top:16px; bottom:16px; width:3px; border-radius:0 3px 3px 0; background:#b8c1d1; }
+.client-card:has(.badge.status-complete)::before{ background:var(--ok); box-shadow:0 0 12px rgba(0,176,80,.35); }
+.client-card:has(.badge.status-due)::before{ background:var(--late); box-shadow:0 0 12px rgba(214,48,42,.35); }
+.client-card:has(.badge.status-pending)::before{ background:var(--amber); box-shadow:0 0 12px rgba(168,100,10,.3); }
+.map-rank-title, .map-legend-title{ letter-spacing:.16em !important; font-size:.62rem !important; color:#6b7895 !important; }
+@media (max-width:560px){
+  .kpi-row{ grid-template-columns:1fr !important; gap:8px !important; }
+  .kpi-card{ display:flex !important; align-items:center; gap:16px; padding:14px 18px !important; }
+  .kpi-card::before{ left:0; right:auto; top:14px; bottom:14px; width:2px; height:auto; border-radius:0 2px 2px 0; }
+  .kpi-num, .kpi-card .kpi-num{ font-size:1.9rem !important; margin-bottom:0 !important; min-width:64px; }
+  .kpi-label, .kpi-card .kpi-label{ font-size:.62rem !important; }
+}
+/* Strato "Editoriale": carta avorio, inchiostro blu notte, numeri e nomi in PT Serif, filetti e pulsante principale oro */
+:root{ --lx-gold:#b08d4c; }
+body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(180deg,#f8f5ee,#f2ede2) !important; }
+.site-header{ background:var(--lx-grain), linear-gradient(170deg,#0e2147,#0b1d3f 60%,#0a1835) !important; }
+.site-header::after{ background:linear-gradient(90deg,transparent,var(--lx-gold) 25%,#e8d3a3 50%,var(--lx-gold) 75%,transparent) !important; height:1px; }
+.kpi-num, .kpi-card .kpi-num, .due-block .due-num, .donut-num, .cov-pct b, .map-chip .cnt{ font-family:'PT Serif',Georgia,serif !important; font-weight:400 !important; letter-spacing:-.01em !important; }
+.kpi-num, .kpi-card .kpi-num{ font-size:3.1rem !important; }
+.kpi-card, .bars-panel:not(.bars-panel-navy), .client-card{ background:#fffdf8 !important; border-radius:6px !important; box-shadow:0 0 0 1px #e7dfcd, 0 14px 30px -22px rgba(60,45,20,.28) !important; }
+.kpi-card::before{ background:var(--lx-gold) !important; height:1px !important; left:24px; right:24px; opacity:1; }
+.bars-panel h2, .map-subheading{ color:#0b1d3f !important; }
+.bars-panel h2::after, .map-subheading::after{ background:linear-gradient(90deg,var(--lx-gold),transparent) !important; opacity:.6; }
+.bars-panel-navy, .filters{ border-radius:6px !important; }
+.bars-panel-navy h2::after{ background:linear-gradient(90deg,var(--lx-gold),transparent) !important; }
+.bars-panel-navy .due-block{ background:#fffdf8 !important; border-radius:4px !important; }
+.map-svg-wrap{ background:#f4efe3 !important; border-radius:4px !important; }
+.map-chip, .ana-grid{ border-radius:4px !important; background:#fbf8f1 !important; border-color:#e7dfcd !important; }
+.cov-track{ border-radius:3px !important; }
+.bar-row.cov{ border-bottom-color:#eee6d4 !important; }
+.client-name{ font-family:'PT Serif',Georgia,serif !important; font-weight:700 !important; font-size:1.08rem !important; letter-spacing:0 !important; }
+.client-header .badge:not(.status-pending):not(.status-due):not(.status-complete){ border-radius:3px !important; background:#0b1d3f !important; }
+.hdr-btn{ border-radius:4px !important; }
+.hdr-btn:first-child{ background:#e8d3a3 !important; border-color:#e8d3a3 !important; color:#0b1d3f !important; }
+.result-count{ color:#8a7a55 !important; }
+.bars-panel-navy h2{ color:#fff !important; }
+.kpi-card.gold, .kpi-card.green, .kpi-card.grey, .kpi-card.blue{ background:#fffdf8 !important; border-radius:6px !important; box-shadow:0 0 0 1px #e7dfcd, 0 14px 30px -22px rgba(60,45,20,.28) !important; }
+.kpi-card.green::before, .kpi-card.grey::before, .kpi-card.blue::before{ background:var(--lx-gold) !important; height:1px !important; }
+/* ===== /REFLOW SKIN EDITORIALE ===== */
 </style>
 
 <div id="gate" class="gate">
