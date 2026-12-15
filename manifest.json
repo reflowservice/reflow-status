@@ -1,5 +1,5 @@
 {
-  "name": "REFLOW STATUS",
+  "name": "STATUS",
   "short_name": "STATUS",
   "description": "Stato O&M degli impianti FV Reflow, letto dal REFLOW MASTER",
   "start_url": "./",

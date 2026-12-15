@@ -1,8 +1,8 @@
-# REFLOW STATUS
+# STATUS
 
 Stato O&M degli impianti fotovoltaici in gestione a Reflow S.r.l.: servizi di manutenzione previsti, uscite dell'anno fatte e da fare, copertura dei servizi, stato contrattuale, mappa degli impianti e scheda di ogni impianto.
 
-Applicativo web (PWA) in sola lettura, con accesso tramite account Microsoft aziendale (registrazione "REFLOW ONE", condivisa con REFLOW PLANNER, REFLOW iMAPS e REFLOW ORBIT). A ogni apertura legge direttamente il file Excel REFLOW MASTER dalla libreria SharePoint aziendale: i dati non stanno in questo repository e non serve nessuno script di aggiornamento.
+Applicativo web (PWA) in sola lettura, con accesso tramite account Microsoft aziendale (registrazione "REFLOW ONE", condivisa con PLANNER, iMAPS e ORBIT). A ogni apertura legge direttamente il file Excel REFLOW MASTER dalla libreria SharePoint aziendale: i dati non stanno in questo repository e non serve nessuno script di aggiornamento.
 
 | File | Ruolo |
 |---|---|

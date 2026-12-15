@@ -1,4 +1,4 @@
-/* REFLOW STATUS — lettura del REFLOW MASTER (sola lettura).
+/* STATUS — lettura del REFLOW MASTER (sola lettura).
    Trasforma il foglio "Impianti " (un blocco di 8 righe per impianto, colonna A unita)
    nell'elenco impianti mostrato dall'app. Stessa logica dello script
    aggiorna_master_status.py (rebuild_dati_flat + build_clients_json), portata in JavaScript

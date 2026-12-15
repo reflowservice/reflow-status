@@ -1,4 +1,4 @@
-/* REFLOW STATUS — avvio: accesso, lettura del Master, rendering.
+/* STATUS — avvio: accesso, lettura del Master, rendering.
    La grafica e la logica di calcolo (scadenze, copertura, mappe, filtri) stanno in RUN() dentro index.html. */
 (function () {
   'use strict';

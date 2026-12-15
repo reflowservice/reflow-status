@@ -1,4 +1,4 @@
-/* REFLOW STATUS — strato cloud (sola lettura).
+/* STATUS — strato cloud (sola lettura).
    Login Microsoft (MSAL, registrazione condivisa "REFLOW ONE" con PLANNER, iMAPS e ORBIT)
    e lettura via Microsoft Graph del REFLOW MASTER direttamente dalla libreria "Reflow - Operativo".
    L'app non scrive nulla su SharePoint. */
