@@ -13,8 +13,11 @@
   const COL = { cliente: 1, regione: 2, coord: 3, tipologia: 4, potenza: 5, ettari: 6, pr: 7, pod: 8,
     referente: 9, contratto: 10, decorrenza: 11, corrispettivo: 12, tempi: 13, cctv: 33, suf: 34,
     layout: 35, pm: 36, pm2: 37 };
-  const EXPECTED_HEADERS = { 1: 'CLIENTE', 2: 'REGIONE', 4: 'TIPOLOGIA IMPIANTO', 7: 'PR CONTRATTUALE',
-    10: 'TIPOLOGIA DI CONTRATTO', 14: 'MANUTENZIONE ORDINARIA', 18: 'MANUTENZIONE VERDE', 21: 'LAVAGGIO MODULI',
+  // Sono controllate tutte le colonne che l'app legge (confronto senza maiuscole/minuscole).
+  const EXPECTED_HEADERS = { 1: 'CLIENTE', 2: 'REGIONE', 3: 'COORDINATE GEOGRAFICHE', 4: 'TIPOLOGIA IMPIANTO',
+    5: 'POTENZA KW', 6: 'ETTARI', 7: 'PR CONTRATTUALE', 8: 'POD', 9: 'REFERENTE IMPIANTO CONTATTI',
+    10: 'TIPOLOGIA DI CONTRATTO', 11: 'DATA DECORRENZA CONTRATTO', 12: 'CORRISPETTIVO CONTRATTO/ANNUO',
+    13: "TEMPI D'INTERVENTO", 14: 'MANUTENZIONE ORDINARIA', 18: 'MANUTENZIONE VERDE', 21: 'LAVAGGIO MODULI',
     23: 'DERATTIZZAZIONE', 25: 'MANUTENZIONE ESTINTORI', 29: 'MANUTENZIONE TVCC', 31: 'TERMOGRAFIA CON DRONE',
     33: 'SERVIZIO DI CCTV E VIGILANZA', 36: 'PM', 37: 'PM SECONDA LINEA' };
   const GROUP_COLS = [
@@ -130,7 +133,7 @@
     const comment = (r, c) => { const x = cell(r, c); return x && x.c && x.c.length ? x.c.map(k => k.t || '').join('\n').trim() : ''; };
 
     const wrong = Object.entries(EXPECTED_HEADERS)
-      .filter(([c, h]) => str(1, +c).trim().toUpperCase() !== h).map(([c, h]) => `${XLSX.utils.encode_col(c - 1)} (atteso "${h}", trovato "${str(1, +c)}")`);
+      .filter(([c, h]) => str(1, +c).replace(/’/g, "'").replace(/\s+/g, ' ').trim().toUpperCase() !== h).map(([c, h]) => `${XLSX.utils.encode_col(c - 1)} (atteso "${h}", trovato "${str(1, +c)}")`);
     if (wrong.length) throw fail('Le colonne del Master non sono quelle attese: ' + wrong.join('; ') + '. L\'app va allineata alla nuova struttura.');
 
     const blocks = (ws['!merges'] || []).filter(m => m.s.c === 0 && m.e.c === 0 && m.s.r >= 1)

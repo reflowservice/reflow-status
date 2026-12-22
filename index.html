@@ -1146,6 +1146,28 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
 .kpi-card.gold, .kpi-card.green, .kpi-card.grey, .kpi-card.blue{ background:#fffdf8 !important; border-radius:6px !important; box-shadow:0 0 0 1px #e7dfcd, 0 14px 30px -22px rgba(60,45,20,.28) !important; }
 .kpi-card.green::before, .kpi-card.grey::before, .kpi-card.blue::before{ background:var(--lx-gold) !important; height:1px !important; }
 /* ===== /REFLOW SKIN EDITORIALE ===== */
+/* ===== filtri in alto, avviso di inizio anno, scheda impianto su telefono (22/12/2026) ===== */
+.wrap > .filters{ margin:-62px 0 16px !important; position:relative !important; z-index:30; top:auto; }
+.summary .kpi-row{ margin-top:0 !important; }
+.year-warn{ margin:0 0 16px; padding:12px 16px; border:1px solid var(--amber); border-radius:6px; background:#fbf1de; color:#6d4106; font-size:.86rem; font-weight:600; }
+.year-warn[hidden]{ display:none; }
+.filters #moreBtn{ display:none; }
+.filters .go-list{ border-color:#e8d3a3 !important; color:#e8d3a3 !important; }
+@media (max-width:640px){
+  .wrap > .filters{ margin-top:-56px !important; }
+  .filters #moreBtn{ display:block; }
+  .filters:not(.more) select:not(#pmSelect), .filters:not(.more) #resetBtn{ display:none; }
+  .filters #pmSelect{ grid-column:1 / -1; }
+  .filters.more .go-list{ grid-column:1 / -1; }
+  table.svc-table, table.svc-table tbody, table.svc-table tr, table.svc-table td{ display:block; width:100%; min-width:0 !important; }
+  table.svc-table{ min-width:0 !important; }
+  table.svc-table thead{ display:none; }
+  table.svc-table tr{ border:1px solid var(--border); border-radius:8px; margin-bottom:8px; padding:4px 0; }
+  table.svc-table td{ display:flex; justify-content:space-between; gap:12px; padding:5px 12px !important; border:0 !important; text-align:right; white-space:normal !important; overflow-wrap:anywhere; }
+  table.svc-table td[data-label]::before{ content:attr(data-label); color:var(--text-faint); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase; text-align:left; flex:0 0 auto; }
+  table.svc-table td.vuota{ display:none; }
+  table.svc-table tr:hover td{ background:transparent !important; }
+}
 </style>
 
 <div id="gate" class="gate">
@@ -1175,6 +1197,39 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
 </header>
 
 <div class="wrap">
+  <div class="filters">
+    <input type="search" id="searchInput" placeholder="Cerca cliente, POD o referente…" aria-label="Cerca cliente, POD o referente">
+    <select id="regioneSelect" aria-label="Filtra per regione"><option value="">Tutte le regioni</option></select>
+    <select id="tipologiaSelect" aria-label="Filtra per tipologia impianto"><option value="">Tutte le tipologie</option></select>
+    <select id="pmSelect" aria-label="Filtra per PM"><option value="">Tutti i PM</option></select>
+    <select id="servizioSelect" aria-label="Filtra per servizio"><option value="">Tutti i servizi</option></select>
+    <select id="statoSelect" aria-label="Filtra per stato">
+      <option value="">Qualsiasi stato</option>
+      <option value="ok">Previsto</option>
+      <option value="danger">Non previsto</option>
+      <option value="neutral">Da compilare</option>
+      <option value="pending">In trattativa</option>
+    </select>
+    <select id="contrattualeSelect" aria-label="Filtra per stato contrattuale">
+      <option value="">Contrattualizzati e non</option>
+      <option value="contrattualizzato">Solo contrattualizzati</option>
+      <option value="non_contrattualizzato">Solo non contrattualizzati</option>
+    </select>
+    <select id="scadenzeSelect" aria-label="Filtra per manutenzioni da fare entro fine anno">
+      <option value="">Tutte le scadenze</option>
+      <option value="con_mancanti">Con manutenzioni da fare entro fine anno</option>
+      <option value="tutto_fatto">Tutto fatto o non previsto</option>
+    </select>
+    <select id="ordinaSelect" aria-label="Ordina la lista impianti">
+      <option value="file">Ordine come nel Master</option>
+      <option value="mancanti">Più manutenzioni mancanti prima</option>
+      <option value="nome">Nome cliente (A-Z)</option>
+    </select>
+    <button class="reset-btn" id="resetBtn" type="button">Azzera filtri</button>
+    <button class="reset-btn" id="moreBtn" type="button" aria-expanded="false">Altri filtri</button>
+    <button class="reset-btn go-list" id="goListBtn" type="button"></button>
+  </div>
+  <div class="year-warn" id="yearWarn" role="status" hidden></div>
   <section class="summary">
     <div class="kpi-row" id="kpiRow"></div>
     <div class="bars-panel map-panel">
@@ -1247,36 +1302,6 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
     </div>
   </section>
 
-  <div class="filters">
-    <input type="search" id="searchInput" placeholder="Cerca cliente…" aria-label="Cerca cliente">
-    <select id="regioneSelect" aria-label="Filtra per regione"><option value="">Tutte le regioni</option></select>
-    <select id="tipologiaSelect" aria-label="Filtra per tipologia impianto"><option value="">Tutte le tipologie</option></select>
-    <select id="pmSelect" aria-label="Filtra per PM"><option value="">Tutti i PM</option></select>
-    <select id="servizioSelect" aria-label="Filtra per servizio"><option value="">Tutti i servizi</option></select>
-    <select id="statoSelect" aria-label="Filtra per stato">
-      <option value="">Qualsiasi stato</option>
-      <option value="ok">Previsto</option>
-      <option value="danger">Non previsto</option>
-      <option value="neutral">Da compilare</option>
-      <option value="pending">In trattativa</option>
-    </select>
-    <select id="contrattualeSelect" aria-label="Filtra per stato contrattuale">
-      <option value="">Contrattualizzati e non</option>
-      <option value="contrattualizzato">Solo contrattualizzati</option>
-      <option value="non_contrattualizzato">Solo non contrattualizzati</option>
-    </select>
-    <select id="scadenzeSelect" aria-label="Filtra per manutenzioni da fare entro fine anno">
-      <option value="">Tutte le scadenze</option>
-      <option value="con_mancanti">Con manutenzioni da fare entro fine anno</option>
-      <option value="tutto_fatto">Tutto fatto o non previsto</option>
-    </select>
-    <select id="ordinaSelect" aria-label="Ordina la lista impianti">
-      <option value="file">Ordine come nel Master</option>
-      <option value="mancanti">Più manutenzioni mancanti prima</option>
-      <option value="nome">Nome cliente (A-Z)</option>
-    </select>
-    <button class="reset-btn" id="resetBtn" type="button">Azzera filtri</button>
-  </div>
   <div class="due-filter-chip" id="dueFilterChip" style="display:none;"></div>
   <div class="due-filter-chip" id="coverageFilterChip" style="display:none;"></div>
   <div class="result-count" id="resultCount"></div>
@@ -1424,11 +1449,12 @@ function focusClientFromMap(riga){
   document.getElementById('searchInput').value = c.cliente;
   document.getElementById('regioneSelect').value = '';
   document.getElementById('tipologiaSelect').value = '';
-  document.getElementById('pmSelect').value = '';
   document.getElementById('servizioSelect').value = '';
   document.getElementById('statoSelect').value = '';
   document.getElementById('contrattualeSelect').value = '';
   document.getElementById('scadenzeSelect').value = '';
+  activeDueFilter = null;
+  activeCoverageFilter = null;
   openState.add(riga);
   renderList();
   document.getElementById('clientList').scrollIntoView({behavior:'smooth', block:'start'});
@@ -1594,26 +1620,28 @@ setupZoomableMap(
   document.getElementById('venetoZoomIn'), document.getElementById('venetoZoomOut'), document.getElementById('venetoZoomReset')
 );
 
+let SCOPE = DATA;   // impianti su cui si calcolano numeri e mappe: tutti, o quelli del PM scelto
 function computeKpis(){
-  const totalServizi = DATA.length * 8;
+  const totalServizi = SCOPE.length * 8;
   let svcOk=0, svcNo=0, svcVuoto=0, svcPending=0;
-  DATA.forEach(c => c.servizi.forEach(s => {
+  SCOPE.forEach(c => c.servizi.forEach(s => {
     if(s.state==='ok') svcOk++; else if(s.state==='danger') svcNo++; else if(s.state==='pending') svcPending++; else svcVuoto++;
   }));
   let prOk=0, prNo=0, prVuoto=0, prPending=0;
-  DATA.forEach(c => {
+  SCOPE.forEach(c => {
     if(c.prState==='ok') prOk++; else if(c.prState==='danger') prNo++; else if(c.prState==='pending') prPending++; else prVuoto++;
   });
-  const nonContrattualizzati = DATA.filter(c=>c.nonContrattualizzato).length;
-  const manutenzioniMancanti = DATA.reduce((sum,c)=>sum + c.totalRemaining, 0);
-  const impiantiConMancanti = DATA.filter(c=>c.totalRemaining>0).length;
+  const nonContrattualizzati = SCOPE.filter(c=>c.nonContrattualizzato).length;
+  const manutenzioniMancanti = SCOPE.reduce((sum,c)=>sum + c.totalRemaining, 0);
+  const impiantiConMancanti = SCOPE.filter(c=>c.totalRemaining>0).length;
   return {totalServizi, svcOk, svcNo, svcVuoto, svcPending, prOk, prNo, prVuoto, prPending, nonContrattualizzati, manutenzioniMancanti, impiantiConMancanti};
 }
+function renderSummary(){
 const K = computeKpis();
 
 const kpiRow = document.getElementById('kpiRow');
 const kpiDefs = [
-  {label:'Impianti censiti', num: DATA.length, cls:'blue'},
+  {label:'Impianti censiti', num: SCOPE.length, cls:'blue'},
   {label:'Servizi previsti', num: K.svcOk, cls:'green'},
   {label:'Impianti non contrattualizzati', num: K.nonContrattualizzati, cls:'grey'},
 ];
@@ -1627,7 +1655,7 @@ kpiRow.innerHTML = kpiDefs.map(k => `
 // ---- Manutenzioni da fare entro fine anno, un blocco per tipologia (esclusa CCTV: non ha uscite periodiche) ----
 function svcDueTotals(nome){
   let expected=0, done=0, remaining=0;
-  DATA.forEach(c=>{
+  SCOPE.forEach(c=>{
     const s = c.servizi.find(x=>x.nome===nome);
     if(s && s.due){ expected += s.due.expected; done += s.due.done; remaining += s.due.remaining; }
   });
@@ -1679,7 +1707,7 @@ doneBarsContainer.insertAdjacentHTML('beforeend', `<div style="margin-top:10px; 
 
 function svcCounts(nome){
   let ok=0,no=0,vuoto=0,pending=0;
-  DATA.forEach(c=>{
+  SCOPE.forEach(c=>{
     const s = c.servizi.find(x=>x.nome===nome);
     if(s.state==='ok') ok++; else if(s.state==='danger') no++; else if(s.state==='pending') pending++; else vuoto++;
   });
@@ -1723,6 +1751,8 @@ SERVICE_META.forEach(([nome,sigla])=>{
 barsHtml += covRow('PR Contrattuale', 'PR_CONTRATTUALE', K.prOk, K.prNo, K.prPending, K.prVuoto);
 barsContainer.innerHTML = barsHtml;
 barsContainer.insertAdjacentHTML('beforeend', `<div class="cov-note">% = impianti con il servizio previsto sul totale degli impianti con contratto attivo e dato compilato. Clic su un segmento per vedere sotto gli impianti corrispondenti.</div>`);
+}
+renderSummary();
 
 function uniqSorted(arr){ return [...new Set(arr.map(trimVal).filter(v=>v))].sort((a,b)=>a.localeCompare(b,'it')); }
 const regioni = uniqSorted(DATA.map(c=>c.regione));
@@ -1786,6 +1816,28 @@ function renderCard(c){
   const pillsHtml = c.servizi.map((s, i) => pillHtml(SERVICE_META[i][1], svcPillState(s), s.noteText, '', svcPillTitle(s))).join('') +
     pillHtml('PR', c.prState, c.pr_comment, 'pr');
 
+  const bodyHtml = isOpen ? renderBody(c) : '';
+
+  return `
+  <div class="client-card ${isOpen?'open':''}" data-riga="${c.riga}">
+    <div class="client-header" role="button" tabindex="0" aria-expanded="${isOpen}">
+      <span class="client-name">${escapeHtml(c.cliente)}</span>
+      ${c.nonContrattualizzato ? `<span class="badge status-pending">${escapeHtml(c.stato_label)}</span>` : ''}
+      ${!c.nonContrattualizzato && c.totalRemaining > 0 ? `<span class="badge status-due">⏳ ${c.totalRemaining} da fare entro fine anno</span>` : ''}
+      ${!c.nonContrattualizzato && c.totalRemaining === 0 && c.totalExpected > 0 ? `<span class="badge status-complete">✓ uscite ${ANNO_CORRENTE} completate</span>` : ''}
+      ${c.regione ? `<span class="badge">${escapeHtml(c.regione)}</span>` : ''}
+      ${c.tipologia ? `<span class="badge">${escapeHtml(c.tipologia)}</span>` : ''}
+      ${c.potenza ? `<span class="badge pot">${Number(c.potenza).toLocaleString('it-IT',{maximumFractionDigits:2})} kWp</span>` : ''}
+      ${c.pm ? `<span class="badge">PM: ${escapeHtml(c.pm)}</span>` : ''}
+      <span class="pills">${pillsHtml}</span>
+      <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="client-body">${bodyHtml}</div>
+  </div>`;
+}
+
+
+function renderBody(c){
   let bodyHtml = anagraficaHtml(c);
   if(c.nonContrattualizzato){
     bodyHtml += `<div class="pr-block status-block">
@@ -1821,35 +1873,20 @@ function renderCard(c){
     // Estintori, TVCC e Termografia: come la CCTV, nessuna indicazione su uscite fatte o mancanti (Luca, 18/11/2026)
     bodyHtml += `<tr>
       <td><span class="svc-name-cell">${pillHtml(sigla, svcPillState(s), s.noteText, '', svcPillTitle(s))} ${s.nome}</span></td>
-      <td>${escapeHtml(s.frequenza) || '—'}</td>
-      <td>${usciteCell}</td>
-      <td>${escapeHtml(s.u1) || '—'}</td>
-      <td>${escapeHtml(s.u2) || '—'}</td>
-      <td>${escapeHtml(s.u3) || '—'}</td>
-      <td>${escapeHtml(s.subtec) || '—'}</td>
-      <td>${escapeHtml(s.contatto) || '—'}</td>
-      <td class="note-cell ${s.noteText ? 'has-note' : ''}">${escapeHtml(s.noteText) || '—'}</td>
+      <td data-label="Frequenza"${s.frequenza?'':' class="vuota"'}>${escapeHtml(s.frequenza) || '—'}</td>
+      <td data-label="Uscite ${ANNO_CORRENTE}"${usciteCell.includes('uscite-na')?' class="vuota"':''}>${usciteCell}</td>
+      <td data-label="1ª uscita"${s.u1?'':' class="vuota"'}>${escapeHtml(s.u1) || '—'}</td>
+      <td data-label="2ª uscita"${s.u2?'':' class="vuota"'}>${escapeHtml(s.u2) || '—'}</td>
+      <td data-label="3ª uscita"${s.u3?'':' class="vuota"'}>${escapeHtml(s.u3) || '—'}</td>
+      <td data-label="Subappaltatore/Tecnico"${s.subtec?'':' class="vuota"'}>${escapeHtml(s.subtec) || '—'}</td>
+      <td data-label="Contatto"${s.contatto?'':' class="vuota"'}>${escapeHtml(s.contatto) || '—'}</td>
+      <td data-label="Note" class="note-cell ${s.noteText ? 'has-note' : 'vuota'}">${escapeHtml(s.noteText) || '—'}</td>
     </tr>`;
   });
   bodyHtml += `</tbody></table></div>
     <div class="riga-ref">Riga di testata nel foglio Impianti del Master: ${c.riga}</div>`;
 
-  return `
-  <div class="client-card ${isOpen?'open':''}" data-riga="${c.riga}">
-    <div class="client-header" role="button" tabindex="0" aria-expanded="${isOpen}">
-      <span class="client-name">${escapeHtml(c.cliente)}</span>
-      ${c.nonContrattualizzato ? `<span class="badge status-pending">${escapeHtml(c.stato_label)}</span>` : ''}
-      ${!c.nonContrattualizzato && c.totalRemaining > 0 ? `<span class="badge status-due">⏳ ${c.totalRemaining} da fare entro fine anno</span>` : ''}
-      ${!c.nonContrattualizzato && c.totalRemaining === 0 && c.totalExpected > 0 ? `<span class="badge status-complete">✓ uscite ${ANNO_CORRENTE} completate</span>` : ''}
-      ${c.regione ? `<span class="badge">${escapeHtml(c.regione)}</span>` : ''}
-      ${c.tipologia ? `<span class="badge">${escapeHtml(c.tipologia)}</span>` : ''}
-      ${c.potenza ? `<span class="badge pot">${Number(c.potenza).toLocaleString('it-IT',{maximumFractionDigits:2})} kWp</span>` : ''}
-      ${c.pm ? `<span class="badge">PM: ${escapeHtml(c.pm)}</span>` : ''}
-      <span class="pills">${pillsHtml}</span>
-      <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-    <div class="client-body">${bodyHtml}</div>
-  </div>`;
+  return bodyHtml;
 }
 
 function escapeHtml(s){
@@ -1857,9 +1894,11 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 
+function fold(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+
 function currentFilters(){
   return {
-    q: document.getElementById('searchInput').value.trim().toLowerCase(),
+    q: fold(document.getElementById('searchInput').value).split(/\s+/).filter(Boolean),
     regione: document.getElementById('regioneSelect').value,
     tipologia: document.getElementById('tipologiaSelect').value,
     pm: document.getElementById('pmSelect').value,
@@ -1871,7 +1910,15 @@ function currentFilters(){
 }
 
 function matchesFilters(c, f){
-  if(f.q && !c.cliente.toLowerCase().includes(f.q)) return false;
+  if(f.q.length){
+    const hay = c._hay || (c._hay = fold([c.cliente, c.pod, c.referente].join(' ')));
+    if(!f.q.every(w => hay.includes(w))) return false;
+  }
+  // solo il servizio scelto, senza uno stato: impianti che lo hanno da contratto
+  if(f.servizio && !f.stato){
+    const s = c.servizi.find(x=>x.nome===f.servizio);
+    if(!s || s.state !== 'ok') return false;
+  }
   if(f.regione && trimVal(c.regione) !== f.regione) return false;
   if(f.tipologia && trimVal(c.tipologia) !== f.tipologia) return false;
   if(f.pm && trimVal(c.pm) !== f.pm) return false;
@@ -1916,10 +1963,22 @@ function sortClients(list){
   return sorted;
 }
 
+let updateMapScope = () => {};
+function syncScope(pm){
+  if(pm === syncScope.pm) return;
+  syncScope.pm = pm;
+  SCOPE = pm ? DATA.filter(c => trimVal(c.pm) === pm) : DATA;
+  renderSummary();
+  updateMapScope();
+}
+syncScope.pm = '';
+
 function renderList(){
   const f = currentFilters();
+  syncScope(f.pm);
   const filtered = sortClients(DATA.filter(c => matchesFilters(c, f)));
   resultCount.textContent = `${filtered.length} di ${DATA.length} impianti`;
+  document.getElementById('goListBtn').textContent = `${filtered.length} di ${DATA.length} impianti ↓`;
   if(activeDueFilter){
     dueFilterChip.style.display = 'inline-flex';
     dueFilterChip.innerHTML = `Filtro rapido: <b>${escapeHtml(activeDueFilter.servizio)}</b> — ${activeDueFilter.want==='done' ? 'completata' : 'ancora da fare'} <button type="button" id="clearDueFilterBtn" aria-label="Rimuovi filtro rapido">✕</button>`;
@@ -1951,7 +2010,11 @@ clientList.addEventListener('click', (e) => {
   const card = header.closest('.client-card');
   const riga = Number(card.dataset.riga);
   if(openState.has(riga)){ openState.delete(riga); card.classList.remove('open'); header.setAttribute('aria-expanded','false'); }
-  else { openState.add(riga); card.classList.add('open'); header.setAttribute('aria-expanded','true'); }
+  else {
+    openState.add(riga); card.classList.add('open'); header.setAttribute('aria-expanded','true');
+    const body = card.querySelector('.client-body');
+    if(!body.firstElementChild) body.innerHTML = renderBody(DATA.find(x => x.riga === riga));
+  }
 });
 clientList.addEventListener('keydown', (e) => {
   if(e.key === 'Enter' || e.key === ' '){
@@ -1988,7 +2051,6 @@ doneBarsContainer.addEventListener('click', (e) => {
   document.getElementById('searchInput').value = '';
   document.getElementById('regioneSelect').value = '';
   document.getElementById('tipologiaSelect').value = '';
-  document.getElementById('pmSelect').value = '';
   document.getElementById('servizioSelect').value = '';
   document.getElementById('statoSelect').value = '';
   document.getElementById('contrattualeSelect').value = '';
@@ -2012,7 +2074,6 @@ barsContainer.addEventListener('click', (e) => {
   document.getElementById('searchInput').value = '';
   document.getElementById('regioneSelect').value = '';
   document.getElementById('tipologiaSelect').value = '';
-  document.getElementById('pmSelect').value = '';
   document.getElementById('servizioSelect').value = '';
   document.getElementById('statoSelect').value = '';
   document.getElementById('contrattualeSelect').value = '';
@@ -2028,6 +2089,37 @@ coverageFilterChip.addEventListener('click', (e) => {
 });
 
 renderList();
+
+// A gennaio e febbraio: uscite "fatte" in mesi non ancora arrivati = Master non ancora azzerato
+(function(){
+  const mese = new Date().getMonth();
+  if(mese > 1) return;
+  const nomi = Array.from(MESI_SET);
+  let n = 0;
+  DATA.forEach(c => c.servizi.forEach(s => {
+    if(!s.due) return;
+    [s.u1, s.u2, s.u3].forEach(u => {
+      const x = classifyUscita(u);
+      if(!x.done) return;
+      const low = x.label.toLowerCase();
+      if(nomi.some((m, i) => i > mese && low.includes(m))) n++;
+    });
+  }));
+  if(!n) return;
+  const el = document.getElementById('yearWarn');
+  el.textContent = `Attenzione: ${n} uscit${n === 1 ? 'a risulta fatta' : 'e risultano fatte'} in mesi del ${ANNO_CORRENTE} non ancora arrivati. Probabilmente nel Master non sono ancora state azzerate quelle del ${ANNO_CORRENTE - 1}, quindi i conteggi vanno presi con cautela.`;
+  el.hidden = false;
+})();
+
+document.getElementById('moreBtn').addEventListener('click', (e) => {
+  const open = document.querySelector('.filters').classList.toggle('more');
+  e.currentTarget.setAttribute('aria-expanded', open);
+  e.currentTarget.textContent = open ? 'Meno filtri' : 'Altri filtri';
+});
+document.getElementById('goListBtn').addEventListener('click', () => {
+  resultCount.style.scrollMarginTop = '70px';
+  resultCount.scrollIntoView({behavior:'smooth', block:'start'});
+});
 (function(){
   var root=document.documentElement;
   // tema unico chiaro (18/11/2026): niente pulsante, si ignora anche il tema scuro del sistema
@@ -2098,46 +2190,56 @@ renderList();
     });
     svg.addEventListener('focusout', function(){ tip.classList.remove('show'); });
   });
-  // legenda interattiva + classifica regioni
-  var counts = {ok:0, due:0, pending:0}, reg = {};
-  DATA.filter(function(c){ return c.lat != null && c.lon != null; }).forEach(function(c){
-    counts[mapStatusClass(c)]++; var r = (c.regione || '').trim() || 'N/D'; reg[r] = (reg[r] || 0) + 1;
-  });
+  // legenda interattiva + classifica regioni (i numeri seguono il PM scelto)
   var legend = document.querySelector('.map-panel .map-legend');
   legend.querySelectorAll('.map-legend-item').forEach(function(n){ n.remove(); });
-  var order = Object.keys(reg).sort(function(a,b){ return reg[b]-reg[a]; }), mx = reg[order[0]] || 1;
   var chips = '<div class="map-chips">' + ['ok','due','pending'].map(function(s){
-    return '<button type="button" class="map-chip" data-st="'+s+'" aria-pressed="true"><span class="dot"></span><span class="lbl">'+STL[s]+'</span><span class="cnt">'+counts[s]+'</span></button>';
-  }).join('') + '</div>';
-  var rank = '<div class="map-rank-title">Impianti per regione</div><div class="map-rank">' + order.map(function(r){
-    var nm = r.charAt(0) + r.slice(1).toLowerCase();
-    return '<div class="map-rank-row" data-reg="'+escapeHtml(r)+'"><span>'+escapeHtml(nm)+'</span><span class="map-rank-bar"><i style="width:'+Math.max(4, Math.round(reg[r]/mx*100))+'%"></i></span><b>'+reg[r]+'</b></div>';
+    return '<button type="button" class="map-chip" data-st="'+s+'" aria-pressed="true"><span class="dot"></span><span class="lbl">'+STL[s]+'</span><span class="cnt"></span></button>';
   }).join('') + '</div>';
   var approxNote = '<div class="map-approx-note"><span class="map-legend-dot approx"></span>Bordo tratteggiato: posizione approssimata (comune, provincia o regione), mancano le coordinate nel Master</div>';
-  legend.insertAdjacentHTML('afterbegin', '<div class="map-legend-title">Legenda · clic per mostrare o nascondere</div>' + chips + approxNote + rank);
-  // stessa legenda (solo lettura) sotto la mappa del Veneto
-  var vCounts = {ok:0, due:0, pending:0};
-  DATA.forEach(function(c){ if(c.lat != null && (c.regione || '').trim().toUpperCase() === 'VENETO') vCounts[mapStatusClass(c)]++; });
-  var vLeg = document.querySelector('#venetoMapCaption');
-  if(vLeg) vLeg.insertAdjacentHTML('afterend', '<div class="map-mini-legend">' + ['ok','due','pending'].map(function(st){
-    return '<span><span class="map-legend-dot '+st+'"></span>'+STL[st]+' <b>'+vCounts[st]+'</b></span>'; }).join('') + '</div>');
+  legend.insertAdjacentHTML('afterbegin', '<div class="map-legend-title">Legenda · clic per mostrare o nascondere</div>' + chips + approxNote + '<div class="map-rank-title">Impianti per regione</div><div class="map-rank"></div>');
+  var caption = document.getElementById('venetoMapCaption');
+  caption.insertAdjacentHTML('afterend', '<div class="map-mini-legend"></div>');
+  var rankBox = legend.querySelector('.map-rank');
+  updateMapScope = function(){
+    var list = SCOPE.filter(function(c){ return c.lat != null && c.lon != null; });
+    var inScope = new Set(list.map(function(c){ return c.riga; }));
+    document.querySelectorAll('.map-dot').forEach(function(d){ d.style.display = inScope.has(Number(d.dataset.riga)) ? '' : 'none'; });
+    var counts = {ok:0, due:0, pending:0}, vCounts = {ok:0, due:0, pending:0}, reg = {}, veneto = 0;
+    list.forEach(function(c){
+      var st = mapStatusClass(c), r = (c.regione || '').trim() || 'N/D';
+      counts[st]++; reg[r] = (reg[r] || 0) + 1;
+      if(r.toUpperCase() === 'VENETO'){ vCounts[st]++; veneto++; }
+    });
+    legend.querySelectorAll('.map-chip').forEach(function(b){ b.querySelector('.cnt').textContent = counts[b.dataset.st]; });
+    var order = Object.keys(reg).sort(function(a,b){ return reg[b]-reg[a]; }), mx = reg[order[0]] || 1;
+    rankBox.innerHTML = order.map(function(r){
+      var nm = r.charAt(0) + r.slice(1).toLowerCase();
+      return '<div class="map-rank-row" data-reg="'+escapeHtml(r)+'"><span>'+escapeHtml(nm)+'</span><span class="map-rank-bar"><i style="width:'+Math.max(4, Math.round(reg[r]/mx*100))+'%"></i></span><b>'+reg[r]+'</b></div>';
+    }).join('');
+    caption.textContent = veneto + ' impianti su ' + list.length + ' mostrati in mappa sono in Veneto.';
+    caption.nextElementSibling.innerHTML = ['ok','due','pending'].map(function(st){
+      return '<span><span class="map-legend-dot '+st+'"></span>'+STL[st]+' <b>'+vCounts[st]+'</b></span>'; }).join('');
+  };
+  updateMapScope();
   legend.querySelectorAll('.map-chip').forEach(function(b){ b.addEventListener('click', function(){
     var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
     panel.classList.toggle('hide-' + b.dataset.st, !on);
   }); });
   var wrapIt = document.querySelector('#italyMap').closest('.map-svg-wrap');
-  legend.querySelectorAll('.map-rank-row').forEach(function(row){
-    row.addEventListener('mouseenter', function(){
-      wrapIt.classList.add('focus-region');
-      document.querySelectorAll('#mapDots .map-dot').forEach(function(d){ d.classList.toggle('hl', d.dataset.reg === row.dataset.reg); });
-    });
-    row.addEventListener('mouseleave', function(){ wrapIt.classList.remove('focus-region'); });
-    row.addEventListener('click', function(){
-      var sel = document.getElementById('regioneSelect'); var want = row.dataset.reg;
-      var opt = Array.prototype.find.call(sel.options, function(o){ return o.value.trim().toUpperCase() === want.toUpperCase(); });
-      if(!opt) return; sel.value = opt.value; sel.dispatchEvent(new Event('change', {bubbles:true}));
-      document.getElementById('clientList').scrollIntoView({behavior:'smooth', block:'start'});
-    });
+  function rowOf(e){ return e.target.closest && e.target.closest('.map-rank-row'); }
+  rankBox.addEventListener('mouseover', function(e){
+    var row = rowOf(e); if(!row) return;
+    wrapIt.classList.add('focus-region');
+    document.querySelectorAll('#mapDots .map-dot').forEach(function(d){ d.classList.toggle('hl', d.dataset.reg === row.dataset.reg); });
+  });
+  rankBox.addEventListener('mouseleave', function(){ wrapIt.classList.remove('focus-region'); });
+  rankBox.addEventListener('click', function(e){
+    var row = rowOf(e); if(!row) return;
+    var sel = document.getElementById('regioneSelect'); var want = row.dataset.reg;
+    var opt = Array.prototype.find.call(sel.options, function(o){ return o.value.trim().toUpperCase() === want.toUpperCase(); });
+    if(!opt) return; sel.value = opt.value; sel.dispatchEvent(new Event('change', {bubbles:true}));
+    document.getElementById('clientList').scrollIntoView({behavior:'smooth', block:'start'});
   });
   // pulsante ingrandisci
   document.querySelectorAll('.map-zoom-controls').forEach(function(ctrl){
