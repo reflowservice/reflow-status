@@ -8,7 +8,8 @@
   const TENANT_ID = 'd53a79c7-2449-4eca-be76-4bd4b7482c96';
   const SITE_HOST = 'reflowservice.sharepoint.com';
   const SITE_PATH = '/sites/ReflowArchive';
-  const MASTER = '3_CONTROL ROOM/REFLOW MASTER.xlsx';
+  // Un Master per anno: il 2026 ha il nome storico, dal 2027 l'anno è nel nome
+  const masterDi = anno => `3_CONTROL ROOM/REFLOW MASTER${anno === 2026 ? '' : ' ' + anno}.xlsx`;
   const SCOPES = ['User.Read', 'Sites.ReadWrite.All', 'Files.ReadWrite.All'];
   const PAGES_URL = 'https://reflowservice.github.io/reflow-status/';
 
@@ -45,10 +46,11 @@
   const item = rel => `/sites/${siteId}/drive/root:/${encodeURI(rel).replace(/#/g, '%23')}:`;
 
   /* Ritorna { data: ArrayBuffer, modified: ISO, by: nome, url: link al file } */
-  S.loadMaster = async () => {
+  S.loadMaster = async anno => {
+    const MASTER = masterDi(anno);
     await site();
     const m = await graph(item(MASTER) + '?$select=lastModifiedDateTime,lastModifiedBy,webUrl', { cache: 'no-store' });
-    if (m.status === 404) throw new Error('REFLOW MASTER.xlsx non trovato in 3_CONTROL ROOM.');
+    if (m.status === 404) throw new Error(MASTER.split('/').pop() + ' non trovato in 3_CONTROL ROOM.');
     if (!m.ok) throw new Error('Lettura del Master non riuscita (' + m.status + ')');
     const meta = await m.json();
     const r = await graph(item(MASTER) + '/content', { cache: 'no-store' });

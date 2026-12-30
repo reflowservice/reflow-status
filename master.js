@@ -115,13 +115,18 @@
     return [(h1 / 0xFFFFFFFF - 0.5) * scale, (h2 / 0xFFFFFFFF - 0.5) * scale];
   }
 
-  // Inizio del contratto (anno e mese) dalla cella "Data decorrenza": una data di Excel o la prima
-  // gg/mm/aaaa del testo. null se non c'è una data leggibile.
-  function contractStart(x) {
-    if (!x || x.v === undefined || x.v === null) return null;
-    if (x.v instanceof Date) { const d = new Date(x.v.getTime() + 12 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
-    const k = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(x.v));
-    return k ? { y: +k[3], m: +k[2] } : null;
+  // Periodo del contratto dalla cella "Data decorrenza": una data di Excel, oppure nel testo la prima
+  // gg/mm/aaaa (inizio) e la seconda (fine). annoContratto = annualità a cavallo di due anni solari
+  // (non parte a gennaio e non finisce il 31/12): le uscite contano nell'anno in cui l'annualità si chiude.
+  function contractPeriod(x) {
+    const out = { inizio: null, fine: null, annoContratto: false };
+    if (!x || x.v === undefined || x.v === null) return out;
+    if (x.v instanceof Date) { const d = new Date(x.v.getTime() + 12 * 3600e3); out.inizio = { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; return out; }
+    const k = [...String(x.v).matchAll(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g)].map(t => ({ d: +t[1], m: +t[2], y: +t[3] }));
+    out.inizio = k[0] || null; out.fine = k[1] || null;
+    const a = out.inizio, b = out.fine;
+    out.annoContratto = !!(a && b && a.m !== 1 && !(b.m === 12 && b.d >= 30) && !(b.m === 1 && b.d === 1));
+    return out;
   }
 
   function classifyStatus(text) {
@@ -168,7 +173,7 @@
         // campi in più rispetto al vecchio sito, per la scheda impianto
         ettari: val(r0, COL.ettari) || '', pod: str(r0, COL.pod).trim(), referente: str(r0, COL.referente).trim(),
         contratto: tipoContratto.trim(), decorrenza: val(r0, COL.decorrenza) || '', corrispettivo: val(r0, COL.corrispettivo) || '',
-        tempi: str(r0, COL.tempi).trim(), inizio: contractStart(cell(r0, COL.decorrenza))
+        tempi: str(r0, COL.tempi).trim(), ...contractPeriod(cell(r0, COL.decorrenza))
       };
       if (c.lat === null) {
         const fb = geoFallback(cliente, regione);

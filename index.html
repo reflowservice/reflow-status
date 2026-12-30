@@ -1146,6 +1146,13 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
 .kpi-card.gold, .kpi-card.green, .kpi-card.grey, .kpi-card.blue{ background:#fffdf8 !important; border-radius:6px !important; box-shadow:0 0 0 1px #e7dfcd, 0 14px 30px -22px rgba(60,45,20,.28) !important; }
 .kpi-card.green::before, .kpi-card.grey::before, .kpi-card.blue::before{ background:var(--lx-gold) !important; height:1px !important; }
 /* ===== /REFLOW SKIN EDITORIALE ===== */
+/* ===== Selettore anno (30/12/2026) ===== */
+.year-switch{ margin:0 0 10px !important; gap:0 !important; }
+.year-btn{ font:600 13px 'Inter',sans-serif; color:#e6f0ff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); padding:7px 20px; cursor:pointer; }
+.year-btn:first-child{ border-radius:999px 0 0 999px; }
+.year-btn:last-child{ border-radius:0 999px 999px 0; border-left:0; }
+.year-btn[aria-pressed="true"]{ background:#fff; color:#0b1d3f; border-color:#fff; }
+
 /* ===== filtri in alto, avviso di inizio anno, scheda impianto su telefono (22/12/2026) ===== */
 .wrap > .filters{ margin:-62px 0 16px !important; position:relative !important; z-index:30; top:auto; }
 .summary .kpi-row{ margin-top:0 !important; }
@@ -1193,7 +1200,7 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
       <div class="page-sub">Stato O&amp;M degli impianti, letto in tempo reale dal REFLOW MASTER</div>
     </div>
   </div>
-  <div class="gen-date"><span id="genDate"></span><br><span class="n-clienti"></span> impianti in gestione<div class="hdr-actions"><a id="bMaster" class="hdr-btn" target="_blank" rel="noopener">Apri il Master</a><button id="bReload" class="hdr-btn" type="button">Aggiorna</button><button id="bOut" class="hdr-btn" type="button">Esci</button></div></div>
+  <div class="gen-date"><div class="hdr-actions year-switch" role="group" aria-label="Anno"><button class="year-btn" type="button" data-anno="2026">2026</button><button class="year-btn" type="button" data-anno="2027">2027</button></div><span id="genDate"></span><br><span class="n-clienti"></span> impianti in gestione<div class="hdr-actions"><a id="bMaster" class="hdr-btn" target="_blank" rel="noopener">Apri il Master</a><button id="bReload" class="hdr-btn" type="button">Aggiorna</button><button id="bOut" class="hdr-btn" type="button">Esci</button></div></div>
 </header>
 
 <div class="wrap">
@@ -1345,7 +1352,19 @@ function trimVal(v){ return (v||'').trim(); }
 const MESI_SET = new Set(['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre']);
 const FREQ_ATTESE = {'Annuale':1, 'Semestrale':2, 'Quadrimestrale':3};
 const SENZA_USCITE = ['Manutenzione Estintori', 'Manutenzione TVCC', 'Termografia con Drone'];
-const ANNO_CORRENTE = new Date().getFullYear();
+// Anno scelto con il selettore 2026/2027 (app.js); ogni anno ha il suo Master
+const ANNO_CORRENTE = window.STATUS_ANNO || new Date().getFullYear();
+// Anno già finito: ciò che è rimasto aperto resta "non fatto" in quell'anno e non passa al successivo (Luca, 30/12/2026)
+const ANNO_CHIUSO = ANNO_CORRENTE < new Date().getFullYear();
+const MANCA = ANNO_CHIUSO ? 'non fatte' : 'da fare';
+const ENTRO = ANNO_CHIUSO ? `non fatte nel ${ANNO_CORRENTE}` : 'da fare entro fine anno';
+if(ANNO_CHIUSO){
+  const txt = (q, t) => { const el = document.querySelector(q); if(el) el.textContent = t; };
+  txt('#scadenzeSelect option[value="con_mancanti"]', `Con manutenzioni ${ENTRO}`);
+  txt('#dueByServiceTitle', `Manutenzioni ${ENTRO}, per tipologia`);
+  const dot = document.querySelector('.map-legend-dot.due');
+  if(dot && dot.nextSibling) dot.nextSibling.textContent = ` Manutenzioni ${ENTRO}`;
+}
 // Finché il Master non è compilato meglio anche sugli altri servizi, i pannelli "uscite fatte/da fare" mostrano
 // solo le tipologie con dati sufficientemente affidabili (Luca, 04/09/2026) — Estintori/TVCC/Termografia/
 // Derattizzazione restano fuori da queste 2 viste per ora (restano invece in "Copertura servizi", che è un'altra cosa).
@@ -1395,6 +1414,8 @@ DATA.forEach(c => {
   });
 });
 
+const scaduto = c => !!c.fine && c.fine.y < ANNO_CORRENTE && !c.nonContrattualizzato;
+
 // ---- Mappa geografica ----
 // Proiezione equirettangolare centrata sull'Italia, IDENTICA a quella usata server-side (generatore) per
 // generare il contorno statico da GeoJSON: se questi parametri cambiano da una parte vanno cambiati anche
@@ -1415,7 +1436,7 @@ function mapStatusClass(c){
 }
 function mapStatusLabel(c){
   if(c.nonContrattualizzato) return c.stato_label || 'In trattativa';
-  return c.totalRemaining > 0 ? `${c.totalRemaining} manutenzioni da fare entro fine anno` : 'In regola';
+  return c.totalRemaining > 0 ? `${c.totalRemaining} manutenzioni ${ENTRO}` : 'In regola';
 }
 const MAP_PRECISION_LABEL = {comune: 'posizione approssimata — comune', provincia: 'posizione approssimata — provincia', regione: 'posizione approssimata — regione'};
 function renderMapDots(clientList, radius, extraClass){
@@ -1694,18 +1715,18 @@ SERVICE_META.filter(([nome]) => TIPOLOGIE_USCITE_AFFIDABILI.includes(nome)).forE
   const nomeEsc = escapeHtml(nome);
   doneBarsHtml += `
     <div class="donut-item">
-      <svg viewBox="0 0 100 100" class="donut-svg" role="img" aria-label="${nomeEsc}: ${t.done} fatte, ${t.remaining} da fare, su ${t.expected} attese">
+      <svg viewBox="0 0 100 100" class="donut-svg" role="img" aria-label="${nomeEsc}: ${t.done} fatte, ${t.remaining} ${MANCA}, su ${t.expected} attese">
         <circle class="donut-track" cx="50" cy="50" r="${DONUT_R}"></circle>
         <circle class="bar-seg donut-seg ok" cx="50" cy="50" r="${DONUT_R}" stroke-dasharray="${doneLen.toFixed(2)} ${(DONUT_C-doneLen).toFixed(2)}" data-servizio="${nomeEsc}" data-want="done"><title>Mostra sotto gli impianti con ${nomeEsc} completata</title></circle>
-        <circle class="bar-seg donut-seg danger" cx="50" cy="50" r="${DONUT_R}" stroke-dasharray="${remLen.toFixed(2)} ${(DONUT_C-remLen).toFixed(2)}" stroke-dashoffset="${(-doneLen).toFixed(2)}" data-servizio="${nomeEsc}" data-want="remaining"><title>Mostra sotto gli impianti con ${nomeEsc} ancora da fare</title></circle>
+        <circle class="bar-seg donut-seg danger" cx="50" cy="50" r="${DONUT_R}" stroke-dasharray="${remLen.toFixed(2)} ${(DONUT_C-remLen).toFixed(2)}" stroke-dashoffset="${(-doneLen).toFixed(2)}" data-servizio="${nomeEsc}" data-want="remaining"><title>Mostra sotto gli impianti con ${nomeEsc} ${ANNO_CHIUSO ? 'non fatta' : 'ancora da fare'}</title></circle>
         <text x="50" y="50" text-anchor="middle" dominant-baseline="central" class="donut-num">${t.done}/${t.expected}</text>
       </svg>
-      <div class="donut-name">${nomeEsc}<div class="donut-counts"><b class="ok" style="color:var(--ok)">${t.done}</b> fatte / <b class="danger" style="color:var(--danger)">${t.remaining}</b> da fare</div></div>
+      <div class="donut-name">${nomeEsc}<div class="donut-counts"><b class="ok" style="color:var(--ok)">${t.done}</b> fatte / <b class="danger" style="color:var(--danger)">${t.remaining}</b> ${MANCA}</div></div>
     </div>`;
 });
 doneBarsHtml += '</div>';
 doneBarsContainer.innerHTML = doneBarsHtml;
-doneBarsContainer.insertAdjacentHTML('beforeend', `<div style="margin-top:10px; font-size:0.72rem; color:var(--text-faint);">Uscite ${ANNO_CORRENTE}: <b class="ok" style="color:var(--ok)">Fatte</b> / <b class="danger" style="color:var(--danger)">Ancora da fare</b>, sul totale attese secondo la Frequenza contrattuale. Mostrate solo le tipologie con dati sufficientemente compilati nel Master per ora (Estintori/TVCC/Termografia/Derattizzazione restano in "Copertura servizi" qui sotto).</div>`);
+doneBarsContainer.insertAdjacentHTML('beforeend', `<div style="margin-top:10px; font-size:0.72rem; color:var(--text-faint);">Uscite ${ANNO_CORRENTE}: <b class="ok" style="color:var(--ok)">Fatte</b> / <b class="danger" style="color:var(--danger)">${ANNO_CHIUSO ? 'Non fatte' : 'Ancora da fare'}</b>, sul totale attese secondo la Frequenza contrattuale. Mostrate solo le tipologie con dati sufficientemente compilati nel Master per ora (Estintori/TVCC/Termografia/Derattizzazione restano in "Copertura servizi" qui sotto).</div>`);
 
 function svcCounts(nome){
   let ok=0,no=0,vuoto=0,pending=0;
@@ -1807,7 +1828,7 @@ function svcPillState(s){
 function svcPillTitle(s){
   if(isLate(s)){
     const n = s.due.remaining, u = `${n} uscit${n === 1 ? 'a' : 'e'} ${ANNO_CORRENTE}`;
-    return TIPOLOGIE_USCITE_AFFIDABILI.includes(s.nome) ? `Prevista: ${u} ancora da fare` : `Prevista: ${u} non registrat${n === 1 ? 'a' : 'e'} nel Master`;
+    return TIPOLOGIE_USCITE_AFFIDABILI.includes(s.nome) ? `Prevista: ${u} ${ANNO_CHIUSO ? 'non fatt' + (n === 1 ? 'a' : 'e') : 'ancora da fare'}` : `Prevista: ${u} non registrat${n === 1 ? 'a' : 'e'} nel Master`;
   }
   if(s.state === 'ok') return 'Prevista';
   return stateLabel(s.state) + (s.state === 'danger' ? ' da contratto' : '');
@@ -1825,8 +1846,9 @@ function renderCard(c){
     <div class="client-header" role="button" tabindex="0" aria-expanded="${isOpen}">
       <span class="client-name">${escapeHtml(c.cliente)}</span>
       ${c.nonContrattualizzato ? `<span class="badge status-pending">${escapeHtml(c.stato_label)}</span>` : ''}
-      ${!c.nonContrattualizzato && c.totalRemaining > 0 ? `<span class="badge status-due">⏳ ${c.totalRemaining} da fare entro fine anno</span>` : ''}
+      ${!c.nonContrattualizzato && c.totalRemaining > 0 ? `<span class="badge status-due">⏳ ${c.totalRemaining} ${ENTRO}</span>` : ''}
       ${!c.nonContrattualizzato && c.totalRemaining === 0 && c.totalExpected > 0 ? `<span class="badge status-complete">✓ uscite ${ANNO_CORRENTE} completate</span>` : ''}
+      ${scaduto(c) ? `<span class="badge status-pending">Contratto scaduto il ${c.fine.d}/${c.fine.m}/${c.fine.y}: da verificare</span>` : ''}
       ${c.regione ? `<span class="badge">${escapeHtml(c.regione)}</span>` : ''}
       ${c.tipologia ? `<span class="badge">${escapeHtml(c.tipologia)}</span>` : ''}
       ${c.potenza ? `<span class="badge pot">${Number(c.potenza).toLocaleString('it-IT',{maximumFractionDigits:2})} kWp</span>` : ''}
@@ -1983,7 +2005,7 @@ function renderList(){
   document.getElementById('goListBtn').textContent = `${filtered.length} di ${DATA.length} impianti ↓`;
   if(activeDueFilter){
     dueFilterChip.style.display = 'inline-flex';
-    dueFilterChip.innerHTML = `Filtro rapido: <b>${escapeHtml(activeDueFilter.servizio)}</b> — ${activeDueFilter.want==='done' ? 'completata' : 'ancora da fare'} <button type="button" id="clearDueFilterBtn" aria-label="Rimuovi filtro rapido">✕</button>`;
+    dueFilterChip.innerHTML = `Filtro rapido: <b>${escapeHtml(activeDueFilter.servizio)}</b> — ${activeDueFilter.want==='done' ? 'completata' : (ANNO_CHIUSO ? 'non fatta' : 'ancora da fare')} <button type="button" id="clearDueFilterBtn" aria-label="Rimuovi filtro rapido">✕</button>`;
   } else {
     dueFilterChip.style.display = 'none';
     dueFilterChip.innerHTML = '';
@@ -2095,7 +2117,7 @@ renderList();
 // A gennaio e febbraio: uscite "fatte" in mesi non ancora arrivati = Master non ancora azzerato
 (function(){
   const mese = new Date().getMonth();
-  if(mese > 1) return;
+  if(mese > 1 || ANNO_CORRENTE !== new Date().getFullYear()) return;
   const nomi = Array.from(MESI_SET);
   let n = 0;
   DATA.forEach(c => c.servizi.forEach(s => {
@@ -2104,6 +2126,7 @@ renderList();
       const x = classifyUscita(u);
       if(!x.done) return;
       const low = x.label.toLowerCase();
+      if(low.includes(String(ANNO_CORRENTE - 1))) return; // riportata apposta dall'annualità a cavallo
       if(nomi.some((m, i) => i > mese && low.includes(m))) n++;
     });
   }));
@@ -2158,7 +2181,7 @@ document.getElementById('goListBtn').addEventListener('click', () => {
   });
   // tooltip
   var tip = document.createElement('div'); tip.className = 'map-tip'; document.body.appendChild(tip);
-  var STL = {ok:'In regola', due:'Uscite da fare entro fine anno', pending:'In trattativa (contratto non attivo)'};
+  var STL = {ok:'In regola', due:'Uscite ' + ENTRO, pending:'In trattativa (contratto non attivo)'};
   function tipHtml(c){
     var st = mapStatusClass(c);
     var pot = c.potenza ? Number(c.potenza).toLocaleString('it-IT') + ' kW' : '—';

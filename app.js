@@ -9,6 +9,19 @@
   // Dopo "Aggiorna" la pagina si ricarica: la schermata col polso resta per 3 battiti e poi si chiude da sola
   let refresh = false;
   try { refresh = sessionStorage.getItem('status_refresh') === '1'; sessionStorage.removeItem('status_refresh'); } catch (e) {}
+  // Anno mostrato: quello scelto col selettore, altrimenti l'anno in corso (dal 2026)
+  const ANNI = [2026, 2027];
+  let anno = Math.min(Math.max(new Date().getFullYear(), ANNI[0]), ANNI[ANNI.length - 1]);
+  try { const a = +sessionStorage.getItem('status_anno'); if (ANNI.includes(a)) anno = a; } catch (e) {}
+  window.STATUS_ANNO = anno;
+  document.querySelectorAll('.year-btn').forEach(b => {
+    b.setAttribute('aria-pressed', String(+b.dataset.anno === anno));
+    b.addEventListener('click', () => {
+      if (+b.dataset.anno === anno) return;
+      try { sessionStorage.setItem('status_anno', b.dataset.anno); sessionStorage.setItem('status_refresh', '1'); } catch (e) {}
+      location.reload();
+    });
+  });
   const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const fmtData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }); };
@@ -42,7 +55,7 @@
     msg.classList.remove('maint'); if ($('gateDetails')) $('gateDetails').hidden = true;
     say(refresh ? 'Aggiornamento dal REFLOW MASTER…' : 'Lettura del REFLOW MASTER…');
     try {
-      const m = await STATUS.loadMaster();
+      const m = await STATUS.loadMaster(anno);
       say('Elaborazione dei dati…');
       const { clients } = STATUS_MASTER.parse(XLSX, m.data);
       document.querySelectorAll('.n-clienti').forEach(n => { n.textContent = clients.length; });
@@ -74,7 +87,7 @@
       } else {
         say('Non riesco a leggere il Master.\n' + (e && e.message ? e.message : e), true);
       }
-      btn.textContent = 'Riprova'; btn.hidden = false; btn.onclick = () => location.reload();
+      btn.textContent = 'Riprova'; btn.hidden = false; btn.onclick = () => { try { sessionStorage.removeItem('status_anno'); } catch (e) {} location.reload(); };
     }
   }
 
