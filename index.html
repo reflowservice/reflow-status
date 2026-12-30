@@ -1146,6 +1146,10 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
 .kpi-card.gold, .kpi-card.green, .kpi-card.grey, .kpi-card.blue{ background:#fffdf8 !important; border-radius:6px !important; box-shadow:0 0 0 1px #e7dfcd, 0 14px 30px -22px rgba(60,45,20,.28) !important; }
 .kpi-card.green::before, .kpi-card.grey::before, .kpi-card.blue::before{ background:var(--lx-gold) !important; height:1px !important; }
 /* ===== /REFLOW SKIN EDITORIALE ===== */
+/* ===== Contratti scaduti (30/12/2026) ===== */
+.kpi-card.scaduti{ cursor:pointer; }
+.kpi-card.scaduti .kpi-num{ color:var(--late) !important; }
+@media (min-width:761px){ #kpiRow{ grid-template-columns:repeat(4,1fr) !important; } }
 /* ===== Selettore anno (30/12/2026) ===== */
 .year-switch{ margin:0 0 10px !important; gap:0 !important; }
 .year-btn{ font:600 13px 'Inter',sans-serif; color:#e6f0ff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); padding:7px 20px; cursor:pointer; }
@@ -1226,6 +1230,7 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
       <option value="">Tutte le scadenze</option>
       <option value="con_mancanti">Con manutenzioni da fare entro fine anno</option>
       <option value="tutto_fatto">Tutto fatto o non previsto</option>
+      <option value="scaduti">Contratti scaduti da sistemare</option>
     </select>
     <select id="ordinaSelect" aria-label="Ordina la lista impianti">
       <option value="file">Ordine come nel Master</option>
@@ -1414,7 +1419,9 @@ DATA.forEach(c => {
   });
 });
 
-const scaduto = c => !!c.fine && c.fine.y < ANNO_CORRENTE && !c.nonContrattualizzato;
+// Scaduto = data di fine gia' passata rispetto a oggi, qualunque sia l'anno mostrato (Luca, 30/12/2026)
+const OGGI = new Date(new Date().setHours(0,0,0,0));
+const scaduto = c => !!c.fine && !c.nonContrattualizzato && new Date(c.fine.y, c.fine.m - 1, c.fine.d) < OGGI;
 
 // ---- Mappa geografica ----
 // Proiezione equirettangolare centrata sull'Italia, IDENTICA a quella usata server-side (generatore) per
@@ -1667,9 +1674,10 @@ const kpiDefs = [
   {label:'Impianti censiti', num: SCOPE.length, cls:'blue'},
   {label:'Servizi previsti', num: K.svcOk, cls:'green'},
   {label:'Impianti non contrattualizzati', num: K.nonContrattualizzati, cls:'grey'},
+  {label:'Contratti scaduti da sistemare', num: SCOPE.filter(scaduto).length, cls:'scaduti'},
 ];
 kpiRow.innerHTML = kpiDefs.map(k => `
-  <div class="kpi-card ${k.cls}">
+  <div class="kpi-card ${k.cls}"${k.cls === 'scaduti' ? ' role="button" tabindex="0" title="Mostra sotto i contratti scaduti"' : ''}>
     <div class="kpi-num">${k.num}</div>
     <div class="kpi-label">${k.label}</div>
   </div>
@@ -1848,7 +1856,7 @@ function renderCard(c){
       ${c.nonContrattualizzato ? `<span class="badge status-pending">${escapeHtml(c.stato_label)}</span>` : ''}
       ${!c.nonContrattualizzato && c.totalRemaining > 0 ? `<span class="badge status-due">⏳ ${c.totalRemaining} ${ENTRO}</span>` : ''}
       ${!c.nonContrattualizzato && c.totalRemaining === 0 && c.totalExpected > 0 ? `<span class="badge status-complete">✓ uscite ${ANNO_CORRENTE} completate</span>` : ''}
-      ${scaduto(c) ? `<span class="badge status-pending">Contratto scaduto il ${c.fine.d}/${c.fine.m}/${c.fine.y}: da verificare</span>` : ''}
+      ${scaduto(c) ? `<span class="badge status-due">⚠ Contratto scaduto il ${c.fine.d}/${c.fine.m}/${c.fine.y}</span>` : ''}
       ${c.regione ? `<span class="badge">${escapeHtml(c.regione)}</span>` : ''}
       ${c.tipologia ? `<span class="badge">${escapeHtml(c.tipologia)}</span>` : ''}
       ${c.potenza ? `<span class="badge pot">${Number(c.potenza).toLocaleString('it-IT',{maximumFractionDigits:2})} kWp</span>` : ''}
@@ -1950,6 +1958,7 @@ function matchesFilters(c, f){
   if(f.contrattuale === 'non_contrattualizzato' && !c.nonContrattualizzato) return false;
   if(f.scadenze === 'con_mancanti' && c.totalRemaining <= 0) return false;
   if(f.scadenze === 'tutto_fatto' && c.totalRemaining > 0) return false;
+  if(f.scadenze === 'scaduti' && !scaduto(c)) return false;
   if(activeDueFilter){
     const s = c.servizi.find(x=>x.nome===activeDueFilter.servizio);
     if(!s || !s.due) return false;
@@ -2113,6 +2122,17 @@ coverageFilterChip.addEventListener('click', (e) => {
 });
 
 renderList();
+
+// Clic sulla card "Contratti scaduti": filtra la lista sotto
+function mostraScaduti(e){
+  if(!e.target.closest('.kpi-card.scaduti')) return;
+  const sel = document.getElementById('scadenzeSelect');
+  sel.value = 'scaduti';
+  sel.dispatchEvent(new Event('change'));
+  document.getElementById('clientList').scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('kpiRow').addEventListener('click', mostraScaduti);
+document.getElementById('kpiRow').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); mostraScaduti(e); } });
 
 // A gennaio e febbraio: uscite "fatte" in mesi non ancora arrivati = Master non ancora azzerato
 (function(){
@@ -2278,6 +2298,6 @@ document.getElementById('goListBtn').addEventListener('click', () => {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="master.js?v=20261230b"></script>
-<script src="cloud.js?v=20261230b"></script>
-<script src="app.js?v=20261230b"></script>
+<script src="master.js?v=20261230c"></script>
+<script src="cloud.js?v=20261230c"></script>
+<script src="app.js?v=20261230c"></script>
