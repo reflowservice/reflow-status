@@ -1230,7 +1230,7 @@ body{ background:#f5f1e8 !important; } body::before{ background:linear-gradient(
       <option value="">Tutte le scadenze</option>
       <option value="con_mancanti">Con manutenzioni da fare entro fine anno</option>
       <option value="tutto_fatto">Tutto fatto o non previsto</option>
-      <option value="scaduti">Contratti scaduti da sistemare</option>
+      <option value="scaduti">Contratti scaduti</option>
     </select>
     <select id="ordinaSelect" aria-label="Ordina la lista impianti">
       <option value="file">Ordine come nel Master</option>
@@ -1674,7 +1674,7 @@ const kpiDefs = [
   {label:'Impianti censiti', num: SCOPE.length, cls:'blue'},
   {label:'Servizi previsti', num: K.svcOk, cls:'green'},
   {label:'Impianti non contrattualizzati', num: K.nonContrattualizzati, cls:'grey'},
-  {label:'Contratti scaduti da sistemare', num: SCOPE.filter(scaduto).length, cls:'scaduti'},
+  {label:'Contratti scaduti', num: SCOPE.filter(scaduto).length, cls:'scaduti'},
 ];
 kpiRow.innerHTML = kpiDefs.map(k => `
   <div class="kpi-card ${k.cls}"${k.cls === 'scaduti' ? ' role="button" tabindex="0" title="Mostra sotto i contratti scaduti"' : ''}>
@@ -2298,6 +2298,6 @@ document.getElementById('goListBtn').addEventListener('click', () => {
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.38.3/lib/msal-browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="master.js?v=20261230c"></script>
-<script src="cloud.js?v=20261230c"></script>
-<script src="app.js?v=20261230c"></script>
+<script src="master.js?v=20261230d"></script>
+<script src="cloud.js?v=20261230d"></script>
+<script src="app.js?v=20261230d"></script>
