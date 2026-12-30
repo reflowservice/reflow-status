@@ -1368,6 +1368,8 @@ function classifyUscita(raw){
 
 DATA.forEach(c => {
   c.nonContrattualizzato = !!c.stato_cat;
+  // Contratto che parte dopo quest'anno, o solo a dicembre: nessuna uscita dovuta nell'anno (Luca, 30/12/2026)
+  const nonAncoraDovute = !!c.inizio && (c.inizio.y > ANNO_CORRENTE || (c.inizio.y === ANNO_CORRENTE && c.inizio.m === 12));
   c.prState = c.nonContrattualizzato ? 'pending' : normState(c.pr === 'Previsto' ? 'Sì' : (c.pr === 'Non previsto' ? 'No' : ''));
   c.totalRemaining = 0;
   c.totalExpected = 0;
@@ -1379,7 +1381,7 @@ DATA.forEach(c => {
       s.noteText = extractNoteText(s.note);
     }
     // Estintori, TVCC e Termografia: nel Master solo la frequenza, le uscite non si tracciano (Luca, 18/11/2026)
-    const expected = (c.nonContrattualizzato || SENZA_USCITE.includes(s.nome)) ? 0 : (FREQ_ATTESE[trimVal(s.frequenza)] || 0);
+    const expected = (c.nonContrattualizzato || nonAncoraDovute || SENZA_USCITE.includes(s.nome)) ? 0 : (FREQ_ATTESE[trimVal(s.frequenza)] || 0);
     if(expected > 0){
       const slots = [s.u1, s.u2, s.u3].map(classifyUscita);
       const done = slots.filter(x=>x.done).length;

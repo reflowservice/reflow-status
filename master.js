@@ -36,6 +36,7 @@
     [/\bZONA GRIGIA\b/i, 'zona_grigia', 'Zona grigia — contratto O&M non attivato'],
     [/\bPROPOSTA NON FIRMATA\b/i, 'proposta_non_firmata', 'Proposta commerciale non firmata'],
     [/proposta non ancora firmata/i, 'proposta_non_firmata', 'Proposta commerciale non firmata'],
+    [/\bCONTRATTO NON (?:ANCORA )?FIRMATO\b/i, 'proposta_non_firmata', 'Contratto non ancora firmato'],
     [/\bPROPOSTA IN FORSE\b/i, 'proposta_in_forse', 'Proposta in forse'],
     [/\bPOTENZIALE\b/i, 'potenziale', 'Nessuna proposta avviata']
   ];
@@ -114,6 +115,15 @@
     return [(h1 / 0xFFFFFFFF - 0.5) * scale, (h2 / 0xFFFFFFFF - 0.5) * scale];
   }
 
+  // Inizio del contratto (anno e mese) dalla cella "Data decorrenza": una data di Excel o la prima
+  // gg/mm/aaaa del testo. null se non c'è una data leggibile.
+  function contractStart(x) {
+    if (!x || x.v === undefined || x.v === null) return null;
+    if (x.v instanceof Date) { const d = new Date(x.v.getTime() + 12 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
+    const k = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(x.v));
+    return k ? { y: +k[3], m: +k[2] } : null;
+  }
+
   function classifyStatus(text) {
     for (const [re, cat, label] of STATUS_PATTERNS) if (re.test(text || '')) return [cat, label];
     return ['', ''];
@@ -158,7 +168,7 @@
         // campi in più rispetto al vecchio sito, per la scheda impianto
         ettari: val(r0, COL.ettari) || '', pod: str(r0, COL.pod).trim(), referente: str(r0, COL.referente).trim(),
         contratto: tipoContratto.trim(), decorrenza: val(r0, COL.decorrenza) || '', corrispettivo: val(r0, COL.corrispettivo) || '',
-        tempi: str(r0, COL.tempi).trim()
+        tempi: str(r0, COL.tempi).trim(), inizio: contractStart(cell(r0, COL.decorrenza))
       };
       if (c.lat === null) {
         const fb = geoFallback(cliente, regione);
