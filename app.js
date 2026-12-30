@@ -55,9 +55,9 @@
     msg.classList.remove('maint'); if ($('gateDetails')) $('gateDetails').hidden = true;
     say(refresh ? 'Aggiornamento dal REFLOW MASTER…' : 'Lettura del REFLOW MASTER…');
     try {
-      const m = await STATUS.loadMaster(anno);
+      const m = await STATUS.loadMaster();
       say('Elaborazione dei dati…');
-      const { clients } = STATUS_MASTER.parse(XLSX, m.data);
+      const { clients } = STATUS_MASTER.parse(XLSX, m.data, anno);
       document.querySelectorAll('.n-clienti').forEach(n => { n.textContent = clients.length; });
       $('genDate').textContent = 'Master aggiornato il ' + fmtData(m.modified) + (m.by ? ' da ' + m.by : '');
       if (m.url) $('bMaster').href = m.url; else $('bMaster').hidden = true;

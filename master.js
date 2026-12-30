@@ -135,12 +135,14 @@
   }
 
   // ---- lettura del foglio
-  function parse(XLSX, data) {
+  // Stesso file per tutti gli anni: il 2026 sta nel foglio storico "Impianti ", dal 2027 in "Impianti <anno>"
+  function parse(XLSX, data, anno) {
+    const foglio = anno && anno > 2026 ? 'Impianti ' + anno : SHEET;
     // Errori di struttura del Master: l'app mostra "Manutenzione in corso" (Luca, 18/11/2026), il dettaglio resta sotto "Dettagli tecnici"
     const fail = t => { const e = new Error(t); e.manutenzione = true; return e; };
     const wb = XLSX.read(data, { type: 'array', cellDates: true });
-    const ws = wb.Sheets[SHEET];
-    if (!ws) throw fail('Nel Master non c\'è il foglio "Impianti " (nome cambiato?).');
+    const ws = wb.Sheets[foglio];
+    if (!ws) throw fail('Nel Master non c\'è il foglio "' + foglio + '" (nome cambiato?).');
     const addr = (r, c) => XLSX.utils.encode_cell({ r: r - 1, c: c - 1 });
     const cell = (r, c) => ws[addr(r, c)];
     const val = (r, c) => { const x = cell(r, c); if (!x || x.v === undefined || x.v === null) return ''; if (x.v instanceof Date) return x.w || x.v.toISOString().slice(0, 10); return typeof x.v === 'string' ? x.v.replace(/\r\n?/g, '\n') : x.v; };
